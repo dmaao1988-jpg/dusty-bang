@@ -1,0 +1,25 @@
+# 황야의 정체
+
+서부 정체 숨기기 카드게임. 혼자 하기(AI 상대)와 온라인 방(4~7명, 빈자리는 AI).
+
+## 배포 (PC, Node.js 22 이상)
+
+    npm install
+    npx wrangler login
+    npm run deploy
+
+끝나면 `https://dusty-bang.<내 계정>.workers.dev` 주소가 나옵니다.
+주소를 바꾸려면 `wrangler.jsonc`의 `name`을 고치세요.
+
+## 그 밖의 명령
+
+    npm run dev    # 내 PC에서 실행 (http://localhost:8787)
+    npm test       # AI끼리 자동 대전으로 규칙 점검
+
+## 파일
+
+- `public/engine.js` 규칙과 AI (브라우저와 서버가 함께 사용)
+- `public/app.js`, `style.css` 화면
+- `src/worker.js` 온라인 방 (Durable Objects)
+- `public/img/` 카드 그림. 같은 이름으로 바꾸면 교체됩니다.
+- `tools/slice.py` 마젠타 격자 시트를 자르는 도구
