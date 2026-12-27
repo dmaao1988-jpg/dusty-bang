@@ -104,7 +104,7 @@ const reply = (a) => {
 function start() { sel = []; heal = false; lastFx = V?.fx.n ?? (mode === 'solo' ? S.fx.n : 0); lastAsk = ''; app.innerHTML = ''; closeSheet(); }
 
 const card = (c, cls = '', attr = '') => { const { k, r, s } = CARDS[c], d = KINDS[k];
-  return `<button class="card ${d.eq ? 'e' : ''} ${cls}" ${attr || `data-card="${c}"`} aria-label="${d.n} ${SUITS[s]}${r}"><span class="art">${img(k)}${d.gun ? `<em class="rg">사거리 ${d.gun}</em>` : ''}</span><span class="t">${d.n}</span><span class="rk ${'HD'.includes(s) ? 'r' : ''}">${r}${SUITS[s]}</span></button>`; };
+  return `<button class="card ${d.eq ? 'e' : ''} ${cls}" ${attr || `data-card="${c}"`} aria-label="${d.n} ${SUITS[s]}${r}"><span class="art">${img(k)}${d.gun ? `<em class="rg">사거리<b>${d.gun}</b></em>` : ''}</span><span class="t">${d.n}</span><span class="rk ${'HD'.includes(s) ? 'r' : ''}">${r}${SUITS[s]}</span></button>`; };
 const pips = (p) => `<span class="pips" aria-label="생명 ${p.hp}/${p.max}">${Array.from({ length: p.max }, (_, i) => `<i class="${i < p.hp ? '' : 'no'}"></i>`).join('')}</span>`;
 const eq = (p) => p.table.map((c) => `<span class="${['jail', 'dynamite'].includes(K(c)) ? 'bad' : ''}">${img(K(c))}${KINDS[K(c)].gun ? `<em class="rg">${KINDS[K(c)].gun}</em>` : ''}</span>`).join('');
 const mine = () => V.ask && V.ask.p === V.me && !V.winner;
