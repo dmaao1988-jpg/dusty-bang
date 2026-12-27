@@ -4,6 +4,8 @@ const $ = (s) => document.querySelector(s), app = $('#app'), sheet = $('#sheet')
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const img = (n) => `<img src="img/${n}.webp" alt="">`;
+// 블랙 잭은 카드 든 신사, 캘러미티 자넷은 땋은 머리 그림을 쓴다
+const face = (k) => 'c_' + ({ blaster: 'trickster', trickster: 'blaster' }[k] || k);
 const K = (c) => CARDS[c].k;
 const BOTS = ['먼지 톰', '버드', '루시', '홀리데이', '카심', '비다'];
 
@@ -22,7 +24,7 @@ function home() {
   const code = new URLSearchParams(location.search).get('room') || '';
   const fan = ['c_gambler', 'c_sharp', 'c_veteran', 'c_blaster', 'c_keeper'];
   app.innerHTML = `<div class="home">
-    <div class="poster"><h1>황야의 정체</h1><div class="fan">${fan.map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
+    <div class="poster"><h1>뱅!</h1><div class="fan">${fan.map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
     <div class="menu">
       <label>내 이름<input id="name" maxlength="10" value="${esc(store.get('name') || '')}" placeholder="총잡이" autocomplete="off"></label>
       <section class="box"><h2>혼자 하기</h2>${seg(size)}
@@ -68,7 +70,7 @@ function connect(code, create) {
     if (fresh) start();
     V ? render() : lobby();
   };
-  sock.onclose = () => { if (ws !== sock) return; toast('연결이 끊겨 다시 접속하고 있어요.'); setTimeout(() => ws === sock && connect(code), 1500); };
+  sock.onclose = () => { if (ws !== sock) return; toast('연결이 끊겨 다시 접속하고 있어요.'); setTimeout(() => ws === sock && connect(code, create && !net), 1500); };
 }
 function leave() { const w = ws; ws = null; net = null; room = null; w?.close(); }
 const send = (m) => ws?.readyState === 1 ? ws.send(JSON.stringify(m)) : toast('아직 연결 중이에요.');
@@ -117,12 +119,12 @@ function render() {
   }
   const scroll = $('.hand')?.scrollLeft || 0;
   app.innerHTML = `<div class="game ${T.length ? 'targeting' : ''}">
-    <div class="bar"><b>${mode === 'net' ? '방 ' + esc(room) : '황야의 정체'}</b><button data-do="log">기록</button><button data-do="rules">방법</button><button data-do="quit">나가기</button></div>
+    <div class="bar"><b>${mode === 'net' ? '방 ' + esc(room) : '뱅!'}</b><button data-do="log">기록</button><button data-do="rules">방법</button><button data-do="quit">나가기</button></div>
     <div class="foes n${n - 1}">${order.map((i) => foe(i, T)).join('')}</div>
     <div class="table"><div class="pile" id="deck">${img('back')}<em>${V.deck}</em></div><div class="pile ${V.discard.length ? '' : 'none'}" id="disc">${V.discard.length ? card(V.discard[0], '', 'data-info="1"') : ''}</div>
       <div class="say">${V.log.slice(-3).map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>
     ${prompt()}
-    <button class="self" data-who="${V.me}" id="p${V.me}"><span class="face">${img('c_' + me.char)}</span><span><span class="nm">${esc(me.name)}</span> <span class="role">${ROLES[me.role].n}</span>${pips(me)}</span><span class="eq">${eq(me)}</span></button>
+    <button class="self" data-who="${V.me}" id="p${V.me}"><span class="face">${img(face(me.char))}</span><span><span class="nm">${esc(me.name)}</span> <span class="role">${ROLES[me.role].n}</span>${pips(me)}</span><span class="eq">${eq(me)}</span></button>
     <div class="hand">${handCards()}</div></div>`;
   const h = $('.hand'), cs = h.children.length;
   if (cs > 1) { const w = h.firstElementChild.offsetWidth, room = h.clientWidth - 20; h.style.setProperty('--lap', Math.max(-w * 0.45, Math.min(5, (room - w * cs) / (cs - 1))) + 'px'); }
@@ -134,7 +136,7 @@ function render() {
 function foe(i, T) {
   const p = V.P[i], cls = [V.turn === i && p.alive && !V.winner && 'turn', T.includes(i) && 'can', V.ask?.p === i && V.turn !== i && 'asked', !p.alive && 'dead'].filter(Boolean).join(' ');
   const off = mode === 'net' && net.seats[i] && !net.seats[i].on;
-  return `<button class="foe ${cls}" data-who="${i}" id="p${i}"><span class="face">${img((p.alive ? 'c_' + p.char : 'r_' + p.role))}</span>
+  return `<button class="foe ${cls}" data-who="${i}" id="p${i}"><span class="face">${img((p.alive ? face(p.char) : 'r_' + p.role))}</span>
     <span class="inf"><span class="nm">${esc(p.name)}</span>${p.alive ? `${pips(p)}<small>손패 ${p.hand.length}</small>` : `<small>${ROLES[p.role].n}</small>`}</span>
     <span class="eq">${eq(p)}${off ? '<small>끊김</small>' : ''}${p.alive && V.P[V.me].alive ? `<small class="ds">거리 ${dist(V, V.me, i)}</small>` : ''}</span>${p.alive && p.role ? `<span class="tag">${ROLES[p.role].n}</span>` : ''}</button>`;
 }
@@ -210,7 +212,7 @@ function pickSheet(c, t) {
 const item = (k) => `<div class="item"><span>${img(k)}</span><p><b>${KINDS[k].n}</b>${KINDS[k].d}</p></div>`;
 function whoSheet(i) {
   const p = V.P[i], c = CHARS[p.char], me = i === V.me;
-  openSheet(`<div class="who"><span class="pic">${img('c_' + p.char)}</span><div><h2>${c.n}</h2><p>${esc(p.name)}${p.role ? ` · ${ROLES[p.role].n}` : ' · 정체 모름'}</p><p style="margin-top:8px"><b>${c.d}</b></p></div></div>
+  openSheet(`<div class="who"><span class="pic">${img(face(p.char))}</span><div><h2>${c.n}</h2><p>${esc(p.name)}${p.role ? ` · ${ROLES[p.role].n}` : ' · 정체 모름'}</p><p style="margin-top:8px"><b>${c.d}</b></p></div></div>
     ${me ? `<div class="who"><span class="pic">${img('r_' + p.role)}</span><div><h2>${ROLES[p.role].n}</h2><p>${ROLES[p.role].d}</p></div></div>` : ''}
     <div class="list">${p.table.map((x) => item(K(x))).join('') || (p.alive ? `<div class="item"><span>${img('colt')}</span><p><b>기본 권총</b>사거리는 1이에요.</p></div>` : '')}</div>${closeBtn}`);
 }
@@ -239,7 +241,7 @@ const DO = {
   join() { const c = $('#code').value.trim().toUpperCase(); /^[A-Z0-9]{4}$/.test(c) ? connect(c) : toast('방 코드 4자리를 입력해 주세요.'); },
   async share() {
     const url = `${location.origin}/?room=${room}`;
-    try { if (navigator.share) await navigator.share({ title: '황야의 정체', text: `방 코드 ${room}`, url }); else { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); } }
+    try { if (navigator.share) await navigator.share({ title: '뱅!', text: `방 코드 ${room}`, url }); else { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); } }
     catch (e) { if (e.name !== 'AbortError') toast(url); }
   },
   begin() { send({ t: 'start' }); }, lobby() { send({ t: 'lobby' }); },
