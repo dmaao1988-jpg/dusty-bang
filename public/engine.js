@@ -73,10 +73,9 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
 const iga = (w) => josa(w, '이', '가');
 
-export function newGame(seats) { // seats: [{name, ai}]
-  const n = seats.length, rc = roleCount(n);
-  const roles = shuffle(Object.entries(rc).flatMap(([r, c]) => Array(c).fill(r)));
-  const chars = shuffle(Object.keys(CHARS));
+export const dealRoles = (n) => shuffle(Object.entries(roleCount(n)).flatMap(([r, c]) => Array(c).fill(r)));
+export const dealChars = () => shuffle(Object.keys(CHARS));
+export function newGame(seats, roles = dealRoles(seats.length), chars = dealChars()) { // seats: [{name, ai}]
   const deck = shuffle(CARDS.map((_, i) => i));
   const P = seats.map((s, i) => {
     const max = CHARS[chars[i]].hp + (roles[i] === 'sheriff' ? 1 : 0);

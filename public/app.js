@@ -1,4 +1,4 @@
-import { KINDS, CHARS, ROLES, CARDS, SUITS, newGame, act, decide, view, playable, usable, dist, range, won, roleCount } from './engine.js';
+import { KINDS, CHARS, ROLES, CARDS, SUITS, newGame, dealRoles, dealChars, act, decide, view, playable, usable, dist, range, won, roleCount } from './engine.js';
 
 const $ = (s) => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -39,8 +39,15 @@ const seg = (n, min = 4) => `<div class="seg" role="group" aria-label="인원">$
 const myName = () => { const v = ($('#name')?.value || '').trim(); if ($('#name')) store.set('name', v); return v || store.get('name') || '총잡이'; };
 
 /* ---------- 싱글 ---------- */
+let deal = null; // 새 게임 직전에 나눈 역할과 캐릭터
+function chooseChar() { // 앞의 두 명 중 한 명을 고른다
+  deal = { roles: dealRoles(size), chars: dealChars() };
+  const r = deal.roles[0];
+  openSheet(`<h2>캐릭터 고르기</h2><p>내 역할은 <b>${ROLES[r].n}</b>이에요. ${ROLES[r].d}</p>${[0, 1].map((i) => { const c = CHARS[deal.chars[i]], hp = c.hp + (r === 'sheriff' ? 1 : 0);
+    return `<button class="who pickc" data-char="${i}"><span class="pic">${img(face(deal.chars[i]))}</span><span><b class="cn">${c.n}</b>${pips({ hp, max: hp })}<span>${c.d}</span></span></button>`; }).join('')}<button class="btn line" data-do="close">취소</button>`, 'ask');
+}
 function solo(saved) {
-  S = saved || newGame([{ name: myName() }, ...BOTS.slice(0, size - 1).map((name) => ({ name, ai: true }))]);
+  S = saved || newGame([{ name: myName() }, ...BOTS.slice(0, deal.roles.length - 1).map((name) => ({ name, ai: true }))], deal.roles, deal.chars);
   mode = 'solo'; start(); soloStep();
 }
 function soloStep() {
@@ -97,9 +104,9 @@ const reply = (a) => {
 function start() { sel = []; heal = false; lastFx = V?.fx.n ?? (mode === 'solo' ? S.fx.n : 0); lastAsk = ''; app.innerHTML = ''; closeSheet(); }
 
 const card = (c, cls = '', attr = '') => { const { k, r, s } = CARDS[c], d = KINDS[k];
-  return `<button class="card ${d.eq ? 'e' : ''} ${cls}" ${attr || `data-card="${c}"`} aria-label="${d.n} ${SUITS[s]}${r}"><span class="art">${img(k)}</span><span class="t">${d.n}</span><span class="rk ${'HD'.includes(s) ? 'r' : ''}">${r}${SUITS[s]}</span></button>`; };
+  return `<button class="card ${d.eq ? 'e' : ''} ${cls}" ${attr || `data-card="${c}"`} aria-label="${d.n} ${SUITS[s]}${r}"><span class="art">${img(k)}${d.gun ? `<em class="rg">사거리 ${d.gun}</em>` : ''}</span><span class="t">${d.n}</span><span class="rk ${'HD'.includes(s) ? 'r' : ''}">${r}${SUITS[s]}</span></button>`; };
 const pips = (p) => `<span class="pips" aria-label="생명 ${p.hp}/${p.max}">${Array.from({ length: p.max }, (_, i) => `<i class="${i < p.hp ? '' : 'no'}"></i>`).join('')}</span>`;
-const eq = (p) => p.table.map((c) => `<span class="${['jail', 'dynamite'].includes(K(c)) ? 'bad' : ''}">${img(K(c))}</span>`).join('');
+const eq = (p) => p.table.map((c) => `<span class="${['jail', 'dynamite'].includes(K(c)) ? 'bad' : ''}">${img(K(c))}${KINDS[K(c)].gun ? `<em class="rg">${KINDS[K(c)].gun}</em>` : ''}</span>`).join('');
 const mine = () => V.ask && V.ask.p === V.me && !V.winner;
 const targets = () => { // 지금 고를 수 있는 상대
   if (!mine()) return [];
@@ -235,7 +242,7 @@ function result() {
 const DO = {
   home() { leave(); history.replaceState(null, '', '/'); home(); },
   quit() { openSheet(`<h2>나갈까요?</h2><p>${mode === 'solo' ? '지금 판은 저장돼서 이어 할 수 있어요.' : '나가 있는 동안 AI가 대신 결정해요. 같은 링크로 돌아올 수 있어요.'}</p><button class="btn red" data-do="home">나가기</button><button class="btn line" data-do="close">계속하기</button>`); },
-  solo() { solo(); },
+  solo() { chooseChar(); },
   resume() { try { solo(JSON.parse(store.get('solo'))); } catch { store.set('solo', null); home(); } },
   make() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; connect(Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => A[b % A.length]).join(''), true); },
   join() { const c = $('#code').value.trim().toUpperCase(); /^[A-Z0-9]{4}$/.test(c) ? connect(c) : toast('방 코드 4자리를 입력해 주세요.'); },
@@ -259,6 +266,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.do) return DO[d.do]();
   if (d.size) { if (mode === 'net') return send({ t: 'size', n: +d.size }); size = +d.size; store.set('size', size); document.querySelectorAll('[data-size]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.char) { if (d.char === '1') deal.chars.push(deal.chars.shift()); return solo(); }
   if (d.take) return reply({ card: +d.take });
   if (d.pick) return reply({ type: 'card', card: +sheet.dataset.card, target: +sheet.dataset.t, pick: d.pick === 'hand' ? 'hand' : +d.pick });
   if (d.who) {
