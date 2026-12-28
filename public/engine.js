@@ -347,9 +347,17 @@ export function view(S, p) {
 }
 
 /* ---------- AI: 사람과 같은 view만 본다 ---------- */
+// 무법자 입장에서 공개된 정체만 세어 q가 확실한 동료(1)인지 적(-1)인지, 모르면 0
+export function sure(V, q) {
+  if (V.P[V.me].role !== 'outlaw' || q === V.me || V.P[q].role === 'sheriff') return 0;
+  const rc = roleCount(V.P.length), left = (r) => rc[r] - V.P.filter((x) => !x.alive && x.role === r).length;
+  return left('renegade') + left('deputy') === 0 ? 1 : left('outlaw') === 1 ? -1 : 0;
+}
 function hate(V, q) { // 클수록 적
   const p = V.me, me = V.P[p], o = V.P[q], l = alive(V), sh = o.role === 'sheriff', s = o.sus;
   if (l.length === 2) return 10;
+  const k = sure(V, q);
+  if (k) return k > 0 ? -5 : 3;
   if (me.role === 'outlaw') return sh ? 10 : s < 0 ? 3 - s : s > 0 ? -5 : 0.3;
   if (me.role === 'renegade') {
     const dead = (r) => V.P.filter((x) => !x.alive && x.role === r).length;
@@ -397,16 +405,26 @@ export function decide(V) {
   if (of('beer')) return use(of('beer')[0]);
   if (me.char === 'doctor' && me.hp < me.max && (hand.length > me.hp || me.hp === 1) && hand.length > 2) return { type: 'heal', cards: low(V, hand).slice(0, 2) };
   if (of('store')) return use(of('store')[0]);
+  const pals = foes.map(([i]) => i).filter((i) => sure(V, i) > 0), boss = V.P.findIndex((x) => x.role === 'sheriff');
+  for (const k of ['panic', 'cat']) { // 확실한 동료의 감옥을 없애 준다
+    const x = of(k), t = x && pals.find((i) => x[1].includes(i) && has(V, i, 'jail'));
+    if (t !== undefined) return use(x[0], t, V.P[t].table.find((c) => K(c) === 'jail'));
+  }
   for (const k of ['panic', 'cat']) {
     const x = of(k); if (!x) continue;
     const t = best(x[1]); if (t === undefined) continue;
+    if (pals.length && t === boss) { // 동료도 쏘기 쉽게 보안관의 방어부터 벗긴다
+      const c = ['barrel', 'mustang'].map((n) => V.P[t].table.find((y) => K(y) === n)).find((y) => y !== undefined);
+      if (c !== undefined) return use(x[0], t, c);
+    }
     const good = low(V, V.P[t].table.filter((c) => !['jail', 'dynamite'].includes(K(c)))).pop();
     if (good !== undefined && (K(good) !== 'volcanic' || !V.P[t].hand.length)) return use(x[0], t, good);
     if (V.P[t].hand.length) return use(x[0], t, 'hand');
   }
   if (of('jail')) { const t = best(of('jail')[1], 1); if (t !== undefined) return use(of('jail')[0], t); }
   const mood = foes.reduce((a, [i, x]) => a + (x < -50 ? (V.P[i].hp < 3 ? -30 : -4) : x), 0);
-  for (const k of ['indians', 'gatling']) if (of(k) && mood > 0) return use(of(k)[0]);
+  const risky = V.P[boss].hp > 1 && pals.some((i) => V.P[i].hp === 1); // 동료가 쓰러질 전체 공격은 참는다
+  for (const k of ['indians', 'gatling']) if (of(k) && mood > 0 && !risky) return use(of(k)[0]);
   if (of('duel') && usable(V, p, 'bang').length) { const t = best(of('duel')[1], 0.9); if (t !== undefined) return use(of('duel')[0], t); }
   const b = can.filter(([c]) => as(V, p, c, 'bang')).sort((x, y) => worth(V, x[0]) - worth(V, y[0]))[0];
   if (b && (K(b[0]) === 'bang' || me.hp > 2)) { const t = best(b[1], hand.length > me.hp ? 0.4 : 0.55); if (t !== undefined) return use(b[0], t); }
