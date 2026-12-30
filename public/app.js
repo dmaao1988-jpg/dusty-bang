@@ -24,7 +24,7 @@ function home() {
   const code = new URLSearchParams(location.search).get('room') || '';
   const fan = ['c_gambler', 'c_sharp', 'c_veteran', 'c_blaster', 'c_keeper'];
   app.innerHTML = `<div class="home">
-    <div class="poster"><h1>뱅!</h1><div class="fan">${fan.map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
+    <div class="poster">${location.pathname === '/' ? '' : '<a class="hub" href="../">‹ 목록</a>'}<h1>뱅!</h1><div class="fan">${fan.map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
     <div class="menu">
       <label>내 이름<input id="name" maxlength="10" value="${esc(store.get('name') || '')}" placeholder="총잡이" autocomplete="off"></label>
       <section class="box"><h2>혼자 하기</h2>${seg(size)}
@@ -65,14 +65,14 @@ function connect(code, create) {
   leave(); room = code; mode = 'net';
   let token = store.get('token'); if (!token) { token = crypto.randomUUID(); store.set('token', token); }
   const name = myName();
-  const sock = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/${code}`);
+  const sock = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${location.pathname}ws/${code}`);
   sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', token, name, create }));
   sock.onmessage = (e) => {
     if (ws !== sock) return;
     const m = JSON.parse(e.data);
-    if (m.t === 'err') { toast(m.m); leave(); history.replaceState(null, '', '/'); return home(); }
+    if (m.t === 'err') { toast(m.m); leave(); history.replaceState(null, '', location.pathname); return home(); }
     if (m.t !== 'state') return;
-    history.replaceState(null, '', '/?room=' + code);
+    history.replaceState(null, '', location.pathname + '?room=' + code);
     const fresh = !net || !net.V !== !m.V; net = m; due = m.left ? Date.now() + m.left : 0; V = m.V;
     if (fresh) start();
     V ? render() : lobby();
@@ -240,14 +240,14 @@ function result() {
 
 /* ---------- 입력 ---------- */
 const DO = {
-  home() { leave(); history.replaceState(null, '', '/'); home(); },
+  home() { leave(); history.replaceState(null, '', location.pathname); home(); },
   quit() { openSheet(`<h2>나갈까요?</h2><p>${mode === 'solo' ? '지금 판은 저장돼서 이어 할 수 있어요.' : '나가 있는 동안 AI가 대신 결정해요. 같은 링크로 돌아올 수 있어요.'}</p><button class="btn red" data-do="home">나가기</button><button class="btn line" data-do="close">계속하기</button>`); },
   solo() { chooseChar(); },
   resume() { try { solo(JSON.parse(store.get('solo'))); } catch { store.set('solo', null); home(); } },
   make() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; connect(Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => A[b % A.length]).join(''), true); },
   join() { const c = $('#code').value.trim().toUpperCase(); /^[A-Z0-9]{4}$/.test(c) ? connect(c) : toast('방 코드 4자리를 입력해 주세요.'); },
   async share() {
-    const url = `${location.origin}/?room=${room}`;
+    const url = `${location.origin}${location.pathname}?room=${room}`;
     try { if (navigator.share) await navigator.share({ title: '뱅!', text: `방 코드 ${room}`, url }); else { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); } }
     catch (e) { if (e.name !== 'AbortError') toast(url); }
   },
