@@ -23,3 +23,7 @@
 - `src/worker.js` 온라인 방 (Durable Objects)
 - `public/img/` 카드 그림. 같은 이름으로 바꾸면 교체됩니다.
 - `tools/slice.py` 마젠타 격자 시트를 자르는 도구
+
+## 스플렌더
+
+`splendor/` 폴더에 같은 구조로 들어 있습니다. 배포는 그 폴더에서 `npx wrangler deploy`, 점검은 `node test/sim.mjs`.

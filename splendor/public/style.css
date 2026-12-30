@@ -1,0 +1,82 @@
+:root{color-scheme:dark;--wine:#2c0f1c;--wine2:#4a1a2e;--cream:#f5e9cf;--ink:#2b1118;--gold:#e6b84a;--g0:#f4f1ea;--g1:#2459c9;--g2:#13804a;--g3:#c3262f;--g4:#2a2523;--g5:#d9a52e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--wine);color:var(--cream);font:16px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+h1,h2{font-family:"Song Myung",serif;font-weight:400;margin:0}
+.btn{min-height:44px;padding:8px 15px;border-radius:8px;background:var(--cream);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #0006}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.btn.main{background:var(--gold)}.btn.line{background:#0004;color:var(--cream);box-shadow:inset 0 0 0 1.5px #f5e9cf66}
+.btn:disabled{opacity:.4;cursor:default}
+#app{height:100%;max-width:620px;margin:auto}
+
+/* 첫 화면 */
+.home{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.poster{position:relative;flex:0 0 40%;min-height:260px;overflow:hidden;background:#111a2e url(img/velvet.webp) center/cover;text-align:center}
+.poster h1{position:relative;z-index:2;padding:max(22px,env(safe-area-inset-top)) 16px 0;font-size:52px;line-height:1.05;color:#ffe9b0;text-shadow:0 2px 12px #000}
+.fan{position:absolute;left:50%;bottom:-18px;width:0}
+.fan img{position:absolute;bottom:0;left:-52px;width:104px;height:150px;border:3px solid var(--gold);border-radius:9px;box-shadow:0 6px 16px #000a;transform-origin:50% 150%;transform:translateX(calc(var(--i)*24px)) rotate(calc(var(--i)*10deg))}
+.menu{flex:1;padding:18px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;width:100%;max-width:480px;margin:auto}
+.menu label{display:grid;gap:4px;font-size:14px}
+input{width:100%;height:46px;padding:0 12px;border:0;border-radius:8px;background:var(--cream);color:var(--ink);font-weight:600;user-select:text;-webkit-user-select:text}
+.box{background:var(--wine2);border-radius:12px;padding:14px;display:grid;gap:10px}.box h2{font-size:23px}.row2{display:flex;gap:8px}.row2>*{flex:1}
+.seg{display:flex;border-radius:8px;overflow:hidden;background:#0005}.seg button{flex:1;min-height:44px;font-weight:700}.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.code{font:700 54px/1 "IBM Plex Sans KR";letter-spacing:.14em;text-align:center;color:var(--gold);user-select:text;-webkit-user-select:text}
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:6px}.seats li{display:flex;justify-content:space-between;padding:9px 12px;border-radius:8px;background:#0004}.seats .bot{opacity:.6}
+
+/* 게임판: 세로 화면 하나에 전부 보이게 */
+.game{--cw:min(calc((100vw - 34px)/5),116px,calc((100dvh - 372px)/3/1.28));height:100%;display:flex;flex-direction:column;background:var(--wine)}
+.bar{display:flex;align-items:center;gap:2px;padding:max(2px,env(safe-area-inset-top)) 6px 2px 12px;font-size:14px}.bar b{flex:1;font:400 20px "Song Myung",serif;color:#ffe9b0;white-space:nowrap}.bar button{min-height:38px;padding:0 10px;font-weight:600}
+.foes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:0 6px}
+.foe{padding:4px 6px 5px;border-radius:8px;background:var(--wine2);text-align:left}
+.foe .hd{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700}.foe .hd span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe .hd b{font:400 21px/1.1 "Song Myung",serif;color:var(--gold)}
+.on{box-shadow:0 0 0 2.5px var(--gold)}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:3px}
+.mini i{font:700 12px/16px "IBM Plex Sans KR";text-align:center;border-radius:3px;height:16px}.mini i.o{border-radius:9px}.mini i.z{opacity:.28}
+.c0{background:var(--g0);color:#222}.c1{background:var(--g1);color:#fff}.c2{background:var(--g2);color:#fff}.c3{background:var(--g3);color:#fff}.c4{background:var(--g4);color:#fff;box-shadow:inset 0 0 0 1px #fff7}.c5{background:var(--g5);color:#2b1118}
+.felt{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:5px;margin-top:6px;padding:6px 6px;background:#10182b url(img/velvet.webp) center/cover;min-height:0}
+.nobles{display:flex;justify-content:center;gap:6px}
+.noble{position:relative;width:calc(var(--cw)*.86);height:54px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1.5px var(--gold)}.noble img{object-position:50% 14%}
+.noble .rq{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 2px;background:#0009}.rq i{width:15px;height:15px;font:700 12px/15px "IBM Plex Sans KR";border-radius:3px;text-align:center}
+.noble em{position:absolute;right:0;top:0;padding:0 4px;background:#000a;color:var(--gold);font:700 13px/17px "IBM Plex Sans KR"}
+.lane{display:flex;justify-content:center;gap:5px}
+.card{position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.28);border-radius:7px;overflow:hidden;box-shadow:0 2px 5px #000a;color:#fff;text-align:left}
+.card::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(#000b,#0000)}
+.card .pt{position:absolute;z-index:1;left:6px;top:0;font:700 calc(var(--cw)*.32)/1.15 "IBM Plex Sans KR";text-shadow:0 1px 3px #000}
+.card .gm{position:absolute;z-index:1;right:3px;top:3px;width:calc(var(--cw)*.34);height:calc(var(--cw)*.34);border-radius:50%;overflow:hidden;border:2px solid}
+.b0{border-color:#fff!important}.b1{border-color:#5d8cf0!important}.b2{border-color:#35b574!important}.b3{border-color:#ee5a5f!important}.b4{border-color:#a89f98!important}.b5{border-color:#f3cd68!important}
+.card .cs{position:absolute;z-index:1;left:3px;bottom:3px;display:flex;flex-direction:column;gap:1.5px}.card .cs.q{display:grid;grid-template-columns:auto auto}
+.cs i{width:calc(var(--cw)*.25);height:calc(var(--cw)*.25);border-radius:50%;font:700 calc(var(--cw)*.18)/calc(var(--cw)*.25) "IBM Plex Sans KR";text-align:center;box-shadow:0 0 0 1px #fffa}
+.card.can{box-shadow:0 0 0 2.5px var(--gold),0 0 12px var(--gold)}
+.card.back em{position:absolute;z-index:1;inset:auto 0 0;background:#000a;text-align:center;font:700 13px/18px "IBM Plex Sans KR"}.card.none{visibility:hidden}
+.bank{display:flex;justify-content:center;gap:7px}
+.tk{position:relative;width:calc((100vw - 60px)/6);max-width:54px;aspect-ratio:1;border-radius:50%;border:3px solid;box-shadow:0 3px 6px #000a}.tk>img{border-radius:50%}
+.tk em{position:absolute;right:-5px;bottom:-4px;min-width:20px;padding:0 4px;border-radius:10px;background:var(--cream);color:var(--ink);font:700 14px/19px "IBM Plex Sans KR";text-align:center}
+.tk.off{filter:brightness(.4)}.tk.pick{box-shadow:0 0 0 3px #fff;transform:translateY(-4px)}.tk .n2{position:absolute;left:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#fff;color:#111;font:700 14px/20px "IBM Plex Sans KR"}
+.ask{min-height:56px;padding:6px 10px;display:flex;gap:7px;align-items:center;background:var(--wine2)}.ask p{flex:1;margin:0;font-size:13.5px;line-height:1.3}.ask p b{display:block;font-size:15.5px}.ask .btn{flex:none;padding:8px 12px}.ask.my{background:#7c2340}
+.self{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.self .pts{text-align:center;font-size:13px;line-height:1.15}.self .pts b{display:block;font:400 34px/1 "Song Myung",serif;color:var(--gold)}
+.hold{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.hold button,.hold span{height:26px;border-radius:5px;font:700 15px/26px "IBM Plex Sans KR";text-align:center}.hold button{border-radius:13px;height:30px;line-height:30px}.hold .z{opacity:.28}.hold .pick{outline:3px solid #fff}
+.hold .none{visibility:hidden}
+.mine{display:flex;gap:3px;--cw:46px}.mine .slot{width:34px;height:59px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #f5e9cf44;font-size:12px;display:grid;place-items:center;color:#f5e9cf99}
+.mine .card .cs i{width:15px;height:15px;font-size:11px;line-height:15px}
+.hit{animation:hit .6s}@keyframes hit{40%{background:var(--gold);color:var(--ink)}}
+.fly{position:fixed;z-index:20;left:0;top:0;width:44px;height:44px;border-radius:50%;overflow:hidden;pointer-events:none;box-shadow:0 3px 10px #000}.fly.c{width:60px;height:77px;border-radius:7px}
+
+/* 시트 */
+#sheet{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.pan{width:100%;max-width:560px;max-height:88%;overflow-y:auto;background:var(--wine2);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.pan h2{font-size:27px;line-height:1.1}.pan p{margin:0}.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;--cw:128px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:14px;font-weight:700;font-size:14px}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+.cards{display:flex;flex-wrap:wrap;gap:6px;--cw:62px}.npick{display:flex;gap:12px;justify-content:center;--cw:120px}.npick .noble{height:130px}.npick .rq i{width:24px;height:24px;font-size:16px;line-height:24px}
+.res{display:grid;gap:6px}.res div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;background:#0004}.res .w{box-shadow:inset 0 0 0 2px var(--gold)}.res b{flex:1}.res em{font:400 26px/1 "Song Myung",serif;color:var(--gold)}
+.log p{padding:5px 0;border-bottom:1px solid #fff1;font-size:14px}
+#toast{position:fixed;z-index:40;left:50%;top:60px;transform:translateX(-50%);max-width:90%;padding:10px 16px;border-radius:8px;background:var(--cream);color:var(--ink);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+@media(max-height:660px){.noble{height:44px}.nobles .rq i{width:14px;height:13px;font-size:11px;line-height:13px}.ask{min-height:50px}.tk{max-width:44px}.game{--cw:min(calc((100vw - 34px)/5),calc((100dvh - 336px)/3/1.28))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
