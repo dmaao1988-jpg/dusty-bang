@@ -65,6 +65,13 @@ export class Room extends DurableObject {
     if (!R || !token) return;
     const me = R.seats.findIndex((x) => x.token === token), host = me >= 0 && me === this.host();
     if (me < 0) return;
+    if (m.t === 'emo' && R.G) { // 이모티콘은 저장하지 않고 바로 나눠 준다. 한 사람당 2.5초에 한 번
+      const at = (this.emoAt ??= {}), now = Date.now();
+      if (!Number.isInteger(m.e) || m.e < 0 || m.e > 11 || now - (at[me] || 0) < 2500) return;
+      at[me] = now;
+      for (const w of this.ctx.getWebSockets()) if (w.readyState === 1 && w.deserializeAttachment()) w.send(JSON.stringify({ t: 'emo', p: me, e: m.e }));
+      return;
+    }
     if (m.t === 'act' && R.G) return act(R.G, me, m.a) ? this.stepped() : this.sync();
     if (m.t === 'size' && host && !R.G && [4, 5, 6, 7].includes(m.n) && m.n >= R.seats.length) { R.size = m.n; return this.sync(); }
     if (m.t === 'start' && host && !R.G) {

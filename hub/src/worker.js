@@ -8,10 +8,11 @@ export default {
       if (!rest) { url.pathname += '/'; return Response.redirect(url, 302); }
       url.pathname = rest; return game.fetch(new Request(url, req));
     }
-    if (url.pathname !== '/') return new Response('없는 주소예요.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (env.ASSETS) return env.ASSETS.fetch(req);
+    const file = url.pathname === '/' ? '/index.html' : url.pathname, type = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webp: 'image/webp' }[file.split('.').pop()];
+    if (!type || !/^\/(emo\/)?\w+\.\w+$/.test(file)) return new Response('없는 주소예요.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
     // API로 직접 배포하면 정적 파일이 함께 올라가지 않아, 공개 저장소의 고정된 커밋에서 읽어 온다
-    const r = await fetch(`https://cdn.jsdelivr.net/gh/${env.REPO}@${env.REV}/hub/public/index.html`, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 2592000, '400-599': 0 } } });
-    return r.ok ? new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0' } }) : new Response('잠시 후 다시 열어 주세요.', { status: 502 });
+    const r = await fetch(`https://cdn.jsdelivr.net/gh/${env.REPO}@${env.REV}/hub/public${file}`, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 2592000, '400-599': 0 } } });
+    return r.ok ? new Response(r.body, { headers: { 'content-type': type, 'cache-control': `public, max-age=${type === 'image/webp' ? 86400 : 0}` } }) : new Response('잠시 후 다시 열어 주세요.', { status: 502 });
   },
 };

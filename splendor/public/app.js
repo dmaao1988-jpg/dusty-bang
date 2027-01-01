@@ -1,3 +1,4 @@
+import * as emo from '../emote.js';
 import { GEMS, CARDS, NOBLES, HOLD, newGame, act, decide, view, price, canTake, mustPass } from './engine.js';
 
 const $ = (s) => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
@@ -41,8 +42,9 @@ function solo(saved) {
 }
 function soloStep() {
   store.set('solo', S.winner ? null : JSON.stringify(S));
+  if (hurry !== S.turn) hurry = -1;
   V = view(S, 0); render(); clearTimeout(timer);
-  if (S.ask && S.ask.p !== 0) timer = setTimeout(() => { act(S, S.ask.p, decide(view(S, S.ask.p))); soloStep(); }, S.ask.kind === 'play' ? 1200 : 500);
+  if (S.ask && S.ask.p !== 0) timer = setTimeout(() => { act(S, S.ask.p, decide(view(S, S.ask.p))); soloStep(); }, hurry === S.turn ? 250 : S.ask.kind === 'play' ? 1200 : 500);
 }
 
 /* ---------- 온라인 ---------- */
@@ -56,6 +58,7 @@ function connect(code, create) {
     if (ws !== sock) return;
     const m = JSON.parse(e.data);
     if (m.t === 'err') { toast(m.m); leave(); history.replaceState(null, '', location.pathname); return home(); }
+    if (m.t === 'emo') { if (V && Number.isInteger(m.p)) emo.show(m.p, m.e, m.p === V.me); return; }
     if (m.t !== 'state') return;
     history.replaceState(null, '', location.pathname + '?room=' + code);
     const fresh = !net || !net.V !== !m.V; net = m; due = m.left ? Date.now() + m.left : 0; V = m.V;
@@ -101,7 +104,7 @@ function render() {
   const ask = JSON.stringify([V.ask, V.turn, V.round, net?.step]);
   if (ask !== lastAsk) { lastAsk = ask; sel = []; if (sheet.dataset.kind === 'ask') closeSheet(); }
   app.innerHTML = `<div class="game">
-    <div class="bar"><b>${mode === 'net' ? '방 ' + esc(room) : '스플렌더'}</b><span>${V.last ? '마지막 라운드' : V.round + '라운드'}</span><button data-do="log">기록</button><button data-do="rules">방법</button><button data-do="quit">나가기</button></div>
+    <div class="bar"><b>${mode === 'net' ? '방 ' + esc(room) : '스플렌더'}</b><span>${V.last ? '마지막 라운드' : V.round + '라운드'}</span><button data-do="log">기록</button><button data-do="rules">방법</button><button data-do="quit">나가기</button>${emo.button}</div>
     <div class="foes">${foes.map(foe).join('')}</div>
     <div class="felt">
       <div class="nobles">${V.nobles.map(noble).join('')}</div>
@@ -113,7 +116,7 @@ function render() {
       <div class="hold">${me.bon.map((k, i) => `<span class="c${i} ${k ? '' : 'z'}" aria-label="${GEMS[i]} 카드 ${k}장">${k}</span>`).join('')}<span class="none"></span>
         ${me.tok.map((k, i) => { const m = mine('drop') ? sel.filter((x) => x === i).length : 0; return `<button class="c${i} ${k ? '' : 'z'} ${m ? 'pick' : ''}" data-mine="${i}" aria-label="내 ${GEMS[i]} 토큰 ${k}개">${k - m}</button>`; }).join('')}</div>
       <div class="mine">${[0, 1, 2].map((i) => (me.res[i] ? card(me.res[i].c, able(me.res[i].c) ? 'can' : '') : '<span class="slot">예약</span>')).join('')}</div></div></div>`;
-  if (V.fx.n !== lastFx) { lastFx = V.fx.n; animate(V.fx); }
+  if (V.fx.n !== lastFx) { lastFx = V.fx.n; animate(V.fx); mood(V.fx); }
   if (V.winner) { if (sheet.hidden) result(); } else if (mine('noble') && sheet.hidden) nobleSheet();
 }
 function foe(i) {
@@ -144,6 +147,25 @@ function animate(f) {
   if (f.kind === 'take') f.g.forEach((g, i) => fly(img('t' + g), mid($('#t' + g)), '', i * 110));
   if (f.kind === 'buy' || f.kind === 'res') { const d = f.c === undefined ? null : CARDS[f.c]; fly(img(d ? 'wugrk'[d.g] + (d.lv + 1) : 'b' + f.lv), mid($(`[data-deck="${d ? d.lv : f.lv}"]`)?.parentElement), 'c', 0); }
   if (f.kind === 'noble') fly(img('n' + f.noble), mid($('.nobles')), 'c', 0);
+}
+
+/* ---------- 이모티콘 ---------- */
+let hurry = -1;
+emo.init((e) => { // 내가 이모티콘을 골랐을 때
+  if (!V) return;
+  if (mode === 'net') return send({ t: 'emo', e });
+  emo.show(V.me, e, true);
+  const bots = V.P.flatMap((p, i) => (i !== V.me && p.ai ? [i] : [])), turn = V.ask && bots.includes(V.ask.p) ? V.ask.p : bots[Math.floor(Math.random() * bots.length)];
+  if (e === emo.E.hurry && V.ask && V.ask.p !== V.me) { hurry = V.turn; soloStep(); } // 재촉하면 그 차례는 빨리 둔다
+  if (turn !== undefined) emo.answer(turn, e);
+});
+function mood(f) { // AI가 상황에 맞게 가끔 표정을 짓는다
+  const { thanks, good, tease, laugh, smug, cry, angry, wow } = emo.E, P = V.P, o = [], add = (i, p, list) => { if (P[i].ai) o.push([i, p, list]); }, rest = P.flatMap((_, i) => (i !== f.p ? [i] : []));
+  if (V.winner) P.forEach((_, i) => add(i, 0.8, V.winner.includes(i) ? [laugh, smug] : [good, cry]));
+  else if (f.kind === 'noble') { add(f.p, 0.8, [thanks, laugh]); rest.forEach((i) => add(i, 0.3, [cry, wow])); }
+  else if (f.kind === 'buy' && CARDS[f.c].pt >= 2) { add(f.p, 0.25, [smug, laugh, tease]); rest.forEach((i) => add(i, 0.15, [wow, good])); }
+  else if (f.kind === 'res' && f.c !== undefined) { add(f.p, 0.1, [tease]); rest.forEach((i) => add(i, 0.1, [angry, cry])); }
+  emo.react([V.log[V.log.length - 1], f.n, ...V.decks].join(), o);
 }
 
 /* ---------- 시트 ---------- */

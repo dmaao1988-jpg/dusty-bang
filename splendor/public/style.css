@@ -31,7 +31,7 @@ input{width:100%;height:46px;padding:0 12px;border:0;border-radius:8px;backgroun
 
 /* 게임판: 세로 화면 하나에 전부 보이게 */
 .game{--cw:min(calc((100vw - 34px)/5),116px,calc((100dvh - 372px)/3/1.28));height:100%;display:flex;flex-direction:column;background:var(--wine)}
-.bar{display:flex;align-items:center;gap:2px;padding:max(2px,env(safe-area-inset-top)) 6px 2px 12px;font-size:14px}.bar b{flex:1;font:400 20px "Song Myung",serif;color:#ffe9b0;white-space:nowrap}.bar button{min-height:38px;padding:0 10px;font-weight:600}
+.bar{display:flex;align-items:center;gap:2px;padding:max(2px,env(safe-area-inset-top)) 6px 2px 12px;font-size:14px}.bar b{flex:1;font:400 20px "Song Myung",serif;color:#ffe9b0;white-space:nowrap}.bar button{min-height:38px;padding:0 8px;font-weight:600}
 .foes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:0 6px}
 .foe{padding:4px 6px 5px;border-radius:8px;background:var(--wine2);text-align:left}
 .foe .hd{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700}.foe .hd span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe .hd b{font:400 21px/1.1 "Song Myung",serif;color:var(--gold)}
