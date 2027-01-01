@@ -43,10 +43,10 @@ const myName = () => { const v = ($('#name')?.value || '').trim(); if ($('#name'
 let deal = null; // 새 게임 직전에 나눈 역할과 캐릭터
 function chooseChar() { // 앞의 두 명 중 한 명을 고른다
   deal = { roles: dealRoles(size), chars: dealChars() };
-  const r = deal.roles[0];
-  openSheet(`<h2>캐릭터 고르기</h2><p>내 역할은 <b>${ROLES[r].n}</b>이에요. ${ROLES[r].d}</p>${[0, 1].map((i) => { const c = CHARS[deal.chars[i]], hp = c.hp + (r === 'sheriff' ? 1 : 0);
-    return `<button class="who pickc" data-char="${i}"><span class="pic">${img(face(deal.chars[i]))}</span><span><b class="cn">${c.n}</b>${pips({ hp, max: hp })}<span>${c.d}</span></span></button>`; }).join('')}<button class="btn line" data-do="close">취소</button>`, 'ask');
+  openSheet(`<h2>캐릭터 고르기</h2>${choices(deal.roles[0], deal.chars)}<button class="btn line" data-do="close">취소</button>`, 'ask');
 }
+const choices = (r, chars, pick = null) => `<p>내 역할은 <b>${ROLES[r].n}</b>이에요. ${ROLES[r].d}</p>${[0, 1].map((i) => { const c = CHARS[chars[i]], hp = c.hp + (r === 'sheriff' ? 1 : 0);
+  return `<button class="who pickc" data-char="${i}" ${pick === null ? '' : 'disabled'} aria-pressed="${pick === i}"><span class="pic">${img(face(chars[i]))}</span><span><b class="cn">${c.n}</b>${pips({ hp, max: hp })}<span>${c.d}</span></span></button>`; }).join('')}`;
 function solo(saved) {
   S = saved || newGame([{ name: myName() }, ...BOTS.slice(0, deal.roles.length - 1).map((name) => ({ name, ai: true }))], deal.roles, deal.chars);
   mode = 'solo'; start(); soloStep();
@@ -78,7 +78,7 @@ function connect(code, create) {
     history.replaceState(null, '', location.pathname + '?room=' + code);
     const fresh = !net || !net.V !== !m.V; net = m; due = m.left ? Date.now() + m.left : 0; V = m.V;
     if (fresh) start();
-    V ? render() : lobby();
+    V ? render() : m.draft ? draft() : lobby();
   };
   sock.onclose = () => { if (ws !== sock) return; toast('연결이 끊겨 다시 접속하고 있어요.'); setTimeout(() => ws === sock && connect(code, create && !net), 1500); };
 }
@@ -96,6 +96,12 @@ function lobby() {
     <section class="box"><h2>참가자</h2><ul class="seats">${net.seats.map((s, i) => `<li><b>${esc(s.name)}${i === net.me ? ' (나)' : ''}</b><span>${s.on ? (i === net.host ? '방장' : '접속 중') : '연결 끊김'}</span></li>`).join('')}${bots > 0 ? `<li class="bot"><b>빈자리 ${bots}개</b><span>AI가 채워요</span></li>` : ''}</ul>
     ${host ? seg(net.size, net.seats.length) + '<button class="btn red" data-do="begin">게임 시작</button>' : '<p>방장이 시작하기를 기다리고 있어요.</p>'}</section>
     <button class="btn line" data-do="home">나가기</button></div></div>`;
+}
+
+function draft() { // 온라인: 각자 두 명 중 한 명을 고른다
+  closeSheet(); const d = net.draft, wait = net.seats.filter((_, i) => !d.done[i]).map((s) => esc(s.name));
+  app.innerHTML = `<div class="home"><div class="menu"><h1 style="font-size:30px;text-align:center">캐릭터 고르기 <span id="left"></span></h1>${choices(d.role, d.chars, d.pick)}
+    <p>${d.pick === null ? '시간이 지나면 첫 번째 캐릭터로 시작해요.' : `내 선택: ${CHARS[d.chars[d.pick]].n}`}<br>고르는 중: ${wait.join(', ') || '없음'}</p></div></div>`;
 }
 
 const reply = (a) => {
@@ -294,6 +300,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.do) return DO[d.do]();
   if (d.size) { if (mode === 'net') return send({ t: 'size', n: +d.size }); size = +d.size; store.set('size', size); document.querySelectorAll('[data-size]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.char && mode === 'net') return send({ t: 'char', i: +d.char });
   if (d.char) { if (d.char === '1') deal.chars.push(deal.chars.shift()); return solo(); }
   if (d.take) return reply({ card: +d.take });
   if (d.pick) return reply({ type: 'card', card: +sheet.dataset.card, target: +sheet.dataset.t, pick: d.pick === 'hand' ? 'hand' : +d.pick });

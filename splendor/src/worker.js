@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { newGame, act, decide, view } from '../public/engine.js';
+import { newGame, act, decide, view, SLIP } from '../public/engine.js';
 
 const IDLE = 24 * 3600e3;      // 아무도 없는 방은 하루 뒤 삭제
 const THINK = 90e3;            // 접속 중인 사람의 제한 시간
@@ -48,7 +48,7 @@ export class Room extends DurableObject {
     if (m.t === 'hello') {
       if (typeof m.token !== 'string' || m.token.length < 16 || m.token.length > 64) return;
       const name = String(m.name || '').trim().slice(0, 10) || '보석상';
-      if (!this.R) { if (!m.create) return err('없는 방이에요. 코드를 다시 확인해 주세요.'); this.R = { seats: [], size: 3, G: null, due: null, step: 0 }; }
+      if (!this.R) { if (!m.create) return err('없는 방이에요. 코드를 다시 확인해 주세요.'); this.R = { seats: [], size: 3, G: null, due: null, step: 0, level: 'mid' }; }
       const R = this.R, s = R.seats.find((x) => x.token === m.token);
       if (s) { if (!R.G) s.name = name; }
       else if (R.G) return err('이미 게임이 시작된 방이에요.');
@@ -74,6 +74,7 @@ export class Room extends DurableObject {
     }
     if (m.t === 'act' && R.G) return act(R.G, me, m.a) ? this.stepped() : this.sync();
     if (m.t === 'size' && host && !R.G && [2, 3, 4].includes(m.n) && m.n >= R.seats.length) { R.size = m.n; return this.sync(); }
+    if (m.t === 'level' && host && !R.G && Object.hasOwn(SLIP, m.l)) { R.level = m.l; return this.sync(); }
     if (m.t === 'start' && host && !R.G) {
       const on = this.online(); R.seats = R.seats.filter((x) => on.has(x.token));
       R.G = newGame([...R.seats, ...BOTS.slice(0, R.size - R.seats.length).map((name) => ({ name, ai: true }))].map(({ name, ai }) => ({ name, ai })));
@@ -106,7 +107,7 @@ export class Room extends DurableObject {
     for (const w of this.ctx.getWebSockets()) {
       if (w === skip || w.readyState !== 1) continue;
       const me = R.seats.findIndex((x) => x.token === w.deserializeAttachment());
-      if (me >= 0) w.send(JSON.stringify({ t: 'state', me, host, seats, size: R.size, left: R.due && R.due - now, step: R.step, V: G && view(G, me) }));
+      if (me >= 0) w.send(JSON.stringify({ t: 'state', me, host, seats, size: R.size, level: R.level || 'mid', left: R.due && R.due - now, step: R.step, V: G && view(G, me) }));
     }
   }
 
@@ -116,6 +117,6 @@ export class Room extends DurableObject {
       if (R.idle && Date.now() >= R.idle - 1000) { this.R = null; await this.ctx.storage.deleteAll(); } else await this.sync(true);
       return;
     }
-    if (R.G?.ask && R.due) { const p = R.G.ask.p; act(R.G, p, decide(view(R.G, p))); await this.stepped(); }
+    if (R.G?.ask && R.due) { const p = R.G.ask.p; act(R.G, p, decide(view(R.G, p), undefined, SLIP[R.level || 'mid'])); await this.stepped(); }
   }
 }

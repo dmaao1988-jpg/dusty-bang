@@ -94,3 +94,4 @@ input{width:100%;height:46px;padding:0 12px;border:0;border-radius:8px;backgroun
 @media (max-height:700px){.foe{grid-template-rows:56px 24px}.foe .face,.asked .face::after{height:56px}.tag{top:40px}.pips i{height:11px}.hand{min-height:132px;padding-top:16px}.card{--w:72px}.eq span{height:20px}}
 @media (min-width:700px){.hand .card{--w:96px}.foe{grid-template-columns:62px minmax(0,1fr)}.tag,.asked .face::after{width:62px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pickc:disabled{opacity:.45}.pickc[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 4px var(--gold)}

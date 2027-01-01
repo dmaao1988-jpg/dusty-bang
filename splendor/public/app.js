@@ -18,6 +18,7 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add
 /* ---------- 첫 화면 ---------- */
 let size = +store.get('size') || 3, level = SLIP[store.get('level')] === undefined ? 'mid' : store.get('level');
 const LEVELS = { easy: '쉬움', mid: '보통', hard: '어려움' };
+const levels = (v) => `<div class="seg" role="group" aria-label="난이도">${Object.entries(LEVELS).map(([k, n]) => `<button data-level="${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>`;
 const seg = (n, min = 2) => `<div class="seg" role="group" aria-label="인원">${[2, 3, 4].map((i) => `<button data-size="${i}" aria-pressed="${i === n}" ${i < min ? 'disabled' : ''}>${i}명</button>`).join('')}</div>`;
 function home() {
   mode = null; V = null; clearTimeout(timer); closeSheet();
@@ -26,7 +27,7 @@ function home() {
     <div class="poster">${location.pathname === '/' ? '' : '<a class="hub" href="../">‹ 목록</a>'}<h1>스플렌더</h1><div class="fan">${['u2', 'g3', 'n0', 'r2', 'w3'].map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
     <div class="menu">
       <label>내 이름<input id="name" maxlength="10" value="${esc(store.get('name') || '')}" placeholder="보석상" autocomplete="off"></label>
-      <section class="box"><h2>혼자 하기</h2>${seg(size)}<div class="seg" role="group" aria-label="난이도">${Object.entries(LEVELS).map(([k, n]) => `<button data-level="${k}" aria-pressed="${k === level}">${n}</button>`).join('')}</div>
+      <section class="box"><h2>혼자 하기</h2>${seg(size)}${levels(level)}
         <div class="row2">${store.get('solo') ? '<button class="btn line" data-do="resume">이어 하기</button>' : ''}<button class="btn main" data-do="solo">새 게임</button></div></section>
       <section class="box"><h2>친구와 온라인</h2>
         <div class="row2"><input id="code" maxlength="4" value="${esc(code)}" placeholder="방 코드 4자리" autocapitalize="characters" autocomplete="off" aria-label="방 코드"><button class="btn" data-do="join">입장</button></div>
@@ -80,7 +81,7 @@ function lobby() {
     <h1 style="font-size:32px;text-align:center">방 코드</h1><div class="code">${esc(room)}</div>
     <button class="btn" data-do="share">초대 링크 보내기</button>
     <section class="box"><h2>참가자</h2><ul class="seats">${net.seats.map((s, i) => `<li><b>${esc(s.name)}${i === net.me ? ' (나)' : ''}</b><span>${s.on ? (i === net.host ? '방장' : '접속 중') : '연결 끊김'}</span></li>`).join('')}${bots > 0 ? `<li class="bot"><b>빈자리 ${bots}개</b><span>AI가 채워요</span></li>` : ''}</ul>
-    ${host ? seg(net.size, net.seats.length) + '<button class="btn main" data-do="begin">게임 시작</button>' : '<p>방장이 시작하기를 기다리고 있어요.</p>'}</section>
+    ${host ? seg(net.size, net.seats.length) + '<p>컴퓨터 난이도</p>' + levels(net.level) + '<button class="btn main" data-do="begin">게임 시작</button>' : `<p>컴퓨터 난이도: ${LEVELS[net.level]}</p><p>방장이 시작하기를 기다리고 있어요.</p>`}</section>
     <button class="btn line" data-do="home">나가기</button></div></div>`;
 }
 const reply = (a) => {
@@ -245,7 +246,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.do) return DO[d.do]();
   if (d.size) { if (mode === 'net') return send({ t: 'size', n: +d.size }); size = +d.size; store.set('size', size); document.querySelectorAll('[data-size]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
-  if (d.level) { level = d.level; store.set('level', level); document.querySelectorAll('[data-level]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.level) { if (mode === 'net') return send({ t: 'level', l: d.level }); level = d.level; store.set('level', level); document.querySelectorAll('[data-level]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
   if (d.tok) return pickToken(+d.tok);
   if (d.mine) { const i = +d.mine; if (mine('drop') && sel.length < V.ask.n && sel.filter((x) => x === i).length < V.P[V.me].tok[i]) { sel = [...sel, i]; render(); } return; }
   if (d.buy) return reply({ type: 'buy', card: +d.buy });
