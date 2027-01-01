@@ -1,5 +1,5 @@
 import * as emo from '../emote.js';
-import { GEMS, CARDS, NOBLES, HOLD, newGame, act, decide, view, price, canTake, mustPass } from './engine.js';
+import { GEMS, CARDS, NOBLES, HOLD, newGame, act, decide, W, SLIP, view, price, canTake, mustPass } from './engine.js';
 
 const $ = (s) => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -16,7 +16,8 @@ let ws = null, room = null, net = null, due = 0;
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2600); };
 
 /* ---------- 첫 화면 ---------- */
-let size = +store.get('size') || 3;
+let size = +store.get('size') || 3, level = SLIP[store.get('level')] === undefined ? 'mid' : store.get('level');
+const LEVELS = { easy: '쉬움', mid: '보통', hard: '어려움' };
 const seg = (n, min = 2) => `<div class="seg" role="group" aria-label="인원">${[2, 3, 4].map((i) => `<button data-size="${i}" aria-pressed="${i === n}" ${i < min ? 'disabled' : ''}>${i}명</button>`).join('')}</div>`;
 function home() {
   mode = null; V = null; clearTimeout(timer); closeSheet();
@@ -25,7 +26,7 @@ function home() {
     <div class="poster">${location.pathname === '/' ? '' : '<a class="hub" href="../">‹ 목록</a>'}<h1>스플렌더</h1><div class="fan">${['u2', 'g3', 'n0', 'r2', 'w3'].map((n, i) => `<img src="img/${n}.webp" alt="" style="--i:${i - 2}">`).join('')}</div></div>
     <div class="menu">
       <label>내 이름<input id="name" maxlength="10" value="${esc(store.get('name') || '')}" placeholder="보석상" autocomplete="off"></label>
-      <section class="box"><h2>혼자 하기</h2>${seg(size)}
+      <section class="box"><h2>혼자 하기</h2>${seg(size)}<div class="seg" role="group" aria-label="난이도">${Object.entries(LEVELS).map(([k, n]) => `<button data-level="${k}" aria-pressed="${k === level}">${n}</button>`).join('')}</div>
         <div class="row2">${store.get('solo') ? '<button class="btn line" data-do="resume">이어 하기</button>' : ''}<button class="btn main" data-do="solo">새 게임</button></div></section>
       <section class="box"><h2>친구와 온라인</h2>
         <div class="row2"><input id="code" maxlength="4" value="${esc(code)}" placeholder="방 코드 4자리" autocapitalize="characters" autocomplete="off" aria-label="방 코드"><button class="btn" data-do="join">입장</button></div>
@@ -38,13 +39,14 @@ const myName = () => { const v = ($('#name')?.value || '').trim(); if ($('#name'
 /* ---------- 싱글 ---------- */
 function solo(saved) {
   S = saved || newGame([{ name: myName() }, ...BOTS.slice(0, size - 1).map((name) => ({ name, ai: true }))]);
+  if (!saved) S.level = level;
   mode = 'solo'; start(S.fx.n); soloStep();
 }
 function soloStep() {
   store.set('solo', S.winner ? null : JSON.stringify(S));
   if (hurry !== S.turn) hurry = -1;
   V = view(S, 0); render(); clearTimeout(timer);
-  if (S.ask && S.ask.p !== 0) timer = setTimeout(() => { act(S, S.ask.p, decide(view(S, S.ask.p))); soloStep(); }, hurry === S.turn ? 250 : S.ask.kind === 'play' ? 1200 : 500);
+  if (S.ask && S.ask.p !== 0) timer = setTimeout(() => { act(S, S.ask.p, decide(view(S, S.ask.p), W, SLIP[S.level] ?? 0)); soloStep(); }, hurry === S.turn ? 250 : S.ask.kind === 'play' ? 1200 : 500);
 }
 
 /* ---------- 온라인 ---------- */
@@ -205,7 +207,7 @@ function rules() {
 function result() {
   const won = V.winner.includes(V.me), order = V.P.map((_, i) => i).sort((a, b) => V.P[b].pts - V.P[a].pts || V.P[a].cards.length - V.P[b].cards.length);
   const again = mode === 'solo' ? '<button class="btn main" data-do="solo">한 판 더</button>' : net.me === net.host ? '<button class="btn main" data-do="lobby">대기실로</button>' : '<p>방장이 다음 판을 준비하면 넘어가요.</p>';
-  openSheet(`<h2>${won ? '이겼어요!' : '이번엔 졌어요'}</h2><p>${V.round}라운드 만에 끝났어요.</p><div class="res">${order.map((i) => { const p = V.P[i]; return `<div class="${V.winner.includes(i) ? 'w' : ''}"><b>${esc(p.name)}</b><small>카드 ${p.cards.length}장 · 귀족 ${p.nob.length}명</small><em>${p.pts}</em></div>`; }).join('')}</div>${again}<button class="btn line" data-do="close">판 보기</button>`);
+  openSheet(`<h2>${won ? '이겼어요!' : '이번엔 졌어요'}</h2><p>${V.round}라운드 만에 끝났어요.${mode === 'solo' && V.level ? ` 난이도: ${LEVELS[V.level]}` : ''}</p><div class="res">${order.map((i) => { const p = V.P[i]; return `<div class="${V.winner.includes(i) ? 'w' : ''}"><b>${esc(p.name)}</b><small>카드 ${p.cards.length}장 · 귀족 ${p.nob.length}명</small><em>${p.pts}</em></div>`; }).join('')}</div>${again}<button class="btn line" data-do="close">판 보기</button>`);
 }
 
 /* ---------- 입력 ---------- */
@@ -243,6 +245,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (d.do) return DO[d.do]();
   if (d.size) { if (mode === 'net') return send({ t: 'size', n: +d.size }); size = +d.size; store.set('size', size); document.querySelectorAll('[data-size]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+  if (d.level) { level = d.level; store.set('level', level); document.querySelectorAll('[data-level]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
   if (d.tok) return pickToken(+d.tok);
   if (d.mine) { const i = +d.mine; if (mine('drop') && sel.length < V.ask.n && sel.filter((x) => x === i).length < V.P[V.me].tok[i]) { sel = [...sel, i]; render(); } return; }
   if (d.buy) return reply({ type: 'buy', card: +d.buy });

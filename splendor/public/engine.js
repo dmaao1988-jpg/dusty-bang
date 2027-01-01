@@ -73,6 +73,8 @@ export function act(S, p, a) {
     say(S, `${P.name}: ${GEMS[c.g]} 카드 구매${c.pt ? ` (+${c.pt}점)` : ''}`);
   } else if (a.type === 'pass' && mustPass(S, p)) say(S, `${P.name}: 할 수 있는 행동이 없어 넘어감`);
   else return false;
+  S.idle = a.type === 'pass' ? (S.idle || 0) + 1 : 0;
+  if (S.idle >= S.P.length && !S.last) { S.last = true; say(S, '아무도 움직일 수 없어 이번 라운드로 끝냅니다.'); }
   const over = sum(P.tok) - HOLD;
   if (over > 0) { S.ask = { p, kind: 'drop', n: over }; return true; }
   return after(S, p);
@@ -142,14 +144,16 @@ function trim(V, P, bank, row, w, keep = []) { // 10개를 넘으면 가장 덜 
   }
   return { P, bank, out };
 }
-export function decide(V, w = W) {
+// slip: 판단에 섞는 실수의 크기. 0이면 가장 잘 두고, 클수록 덜 좋은 수를 자주 고른다
+export const SLIP = { easy: 14, mid: 5, hard: 0 };
+export function decide(V, w = W, slip = 0) {
   const p = V.me, me = V.P[p], q = V.ask, row = V.row.flat();
   if (q.kind === 'drop') return { g: trim(V, me, V.bank, row, w, V.fx.kind === 'take' ? V.fx.g : []).out };
   if (q.kind === 'noble') return { noble: q.list[0] };
   // 다음 차례에 상대가 사서 이길 수 있는 카드는 막을 가치가 있다
-  const danger = new Set(); V.P.forEach((o, i) => { if (i !== p) for (const c of row) if (c !== null && o.pts + CARDS[c].pt >= WIN && price(o, c)) danger.add(c); });
+  const danger = new Set(); if (slip < 2) V.P.forEach((o, i) => { if (i !== p) for (const c of row) if (c !== null && o.pts + CARDS[c].pt >= WIN && price(o, c)) danger.add(c); });
   let best = null;
-  const tryIt = (a, P, bank, r, extra = 0) => { const t = trim(V, P, bank, r, w, a.g), s = score(V, t.P, t.bank, r, w) + extra; if (!best || s > best[0]) best = [s, a]; };
+  const tryIt = (a, P, bank, r, extra = 0) => { const t = trim(V, P, bank, r, w, a.g), s = score(V, t.P, t.bank, r, w) + extra + slip * Math.random(); if (!best || s > best[0]) best = [s, a]; };
   const gs = [0, 1, 2, 3, 4], sets = [];
   for (const a of gs) { sets.push([a], [a, a]); for (const b of gs) if (b > a) { sets.push([a, b]); for (const c of gs) if (c > b) sets.push([a, b, c]); } }
   for (const g of sets) if (canTake(V, g)) { const P = copy(me), bank = [...V.bank]; g.forEach((x) => { P.tok[x]++; bank[x]--; }); tryIt({ type: 'take', g }, P, bank, row); }
