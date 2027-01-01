@@ -28,7 +28,11 @@
 
 `splendor/` 폴더에 같은 구조로 들어 있습니다. 배포는 그 폴더에서 `npx wrangler deploy`, 점검은 `node test/sim.mjs`.
 
+## 호수의 왕국
+
+`kingdom/` 폴더에 같은 구조로 들어 있습니다. 육각형 땅 23칸에 길을 잇고 집과 성을 세우는 독자 규칙의 개척 게임입니다. 배포는 그 폴더에서 `npx wrangler deploy`, 점검은 `node test/sim.mjs`.
+
 ## 통합 사이트 (게임 고르기)
 
-`hub/` 가 첫 화면이고, `/bang/`, `/splendor/` 주소를 각 게임 서버로 넘겨줍니다.
+`hub/` 가 첫 화면이고, `/bang/`, `/splendor/`, `/kingdom/` 주소를 각 게임 서버로 넘겨줍니다.
 게임을 추가하려면 `hub/wrangler.jsonc`의 `services`에 서버를 연결하고, `hub/public/index.html`의 `GAMES`에 한 줄을 넣으세요.

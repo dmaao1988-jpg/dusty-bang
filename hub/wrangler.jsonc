@@ -5,6 +5,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "services": [
     { "binding": "BANG", "service": "dusty-bang" },
-    { "binding": "SPLENDOR", "service": "dusty-gems" }
+    { "binding": "SPLENDOR", "service": "dusty-gems" },
+    { "binding": "KINGDOM", "service": "dusty-kingdom" }
   ]
 }
