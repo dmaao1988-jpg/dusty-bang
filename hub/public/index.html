@@ -8,7 +8,7 @@
 <title>보드게임 방</title>
 <link rel="icon" href="splendor/img/t5.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Gowun+Batang:wght@700&family=Jua&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#10201f;color:#f6ecd6;font:16px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -36,6 +36,7 @@ h2{grid-column:1/-1;margin:0;font:400 46px/1.05 var(--font);text-shadow:0 2px 8p
     { id: 'bang', name: '뱅!', about: '정체를 숨기고 쏘는 서부 카드게임', who: '4~7명', save: 'solo', art: ['c_gambler', 'c_sharp', 'c_veteran', 'c_blaster', 'c_keeper'], css: '--bg:linear-gradient(#b5371f,#eda23a 70%);--ink:#2a1611;--edge:#f4e4c1;--btn:#c23a1e;--on:#fff;--font:"Black Han Sans",sans-serif' },
     { id: 'splendor', name: '스플렌더', about: '보석을 모아 15점을 먼저 넘기는 게임', who: '2~4명', save: 'sp-solo', art: ['u2', 'g3', 'n0', 'r2', 'w3'], css: '--bg:#111a2e url(splendor/img/velvet.webp) center/cover;--ink:#2c0f1c;--edge:#e6b84a;--btn:#e6b84a;--on:#2b1118;--font:"Song Myung",serif' },
     { id: 'kingdom', name: '호수의 왕국', about: '길을 잇고 집과 성을 세우는 개척 게임', who: '2~4명', save: 'kd-solo', art: ['chase', 'tax', 'town', 'chest', 'road'], css: '--bg:#1d120b url(kingdom/img/sea.webp) center/cover;--ink:#1d120b;--edge:#d9ae5c;--btn:#d9ae5c;--on:#2b1a0e;--font:"Gowun Batang",serif' },
+    { id: 'castle', name: '께르께성', about: '타일을 이어 길과 성을 차지하는 게임', who: '2~4명', save: 'cs-solo', art: ['a0', 'a1', 'a2', 'a3', 'a4'], css: '--bg:linear-gradient(#3b5a86,#6f8f4a);--ink:#141d2b;--edge:#f4e8cc;--btn:#f0c565;--on:#2b1a0e;--font:"Jua",sans-serif' },
   ];
   const saved = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
   const draw = () => { document.getElementById('games').innerHTML = GAMES.map((g) => `<a class="game" href="${g.id}/" style='${g.css}'><span class="fan">${g.art.map((a, i) => `<img src="${g.id}/img/${a}.webp" alt="" style="--i:${i - 2}">`).join('')}</span><span class="info"><h2>${g.name}</h2><p>${g.about}<br>${g.who} · 혼자 또는 온라인${saved(g.save) ? '<br><b>하던 판이 있어요</b>' : ''}</p><span class="go">들어가기</span></span></a>`).join(''); };
