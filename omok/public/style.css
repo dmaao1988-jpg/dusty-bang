@@ -1,0 +1,52 @@
+:root{color-scheme:dark;--wood:#1b110b;--wood2:#2b1c12;--paper:#f1e4c6;--ink:#2b1a0e;--brass:#d9ae5c;--cream:#f4e8cf;--t:"Gowun Batang",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--wood) url(img/table.webp) center/cover;color:var(--cream);font:16px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0000,#0005)}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+img{display:block;pointer-events:none}
+h1,h2{font-family:var(--t);font-weight:700;margin:0}
+.btn{min-height:44px;padding:8px 15px;border-radius:8px;background:linear-gradient(#f7ecd2,#d8c193);color:var(--ink);font-weight:700;box-shadow:inset 0 1px 0 #fff,0 2px 5px #0009}
+.btn:active{transform:translateY(2px)}
+.btn.main{background:linear-gradient(#efcb7d,#b9822f)}.btn.line{background:#0004;color:var(--cream);box-shadow:inset 0 0 0 1.5px #d9ae5c88}
+.btn:disabled{opacity:.4;cursor:default}
+#app{height:100%;max-width:620px;margin:auto}
+
+/* 첫 화면 */
+.home{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.poster{position:relative;flex:0 0 42%;min-height:300px;background:linear-gradient(#0000,#0003),url(img/poster.webp) 50% 30%/cover;border-bottom:3px solid var(--brass)}
+.poster::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(#0000,#1d120be6)}
+.poster h1{position:absolute;z-index:1;inset:auto 0 0;padding:0 16px 14px;font-size:46px;line-height:1.05;text-align:center;color:#ffe9b8;text-shadow:0 2px 3px #000,0 0 22px #000}
+.hub{position:absolute;z-index:1;left:12px;top:max(10px,env(safe-area-inset-top));padding:9px 14px 9px 10px;border-radius:20px;background:#1d120bd9;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.menu{flex:1;padding:18px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;width:100%;max-width:480px;margin:auto}
+.menu label{display:grid;gap:4px;font-size:14px}
+input{width:100%;height:46px;padding:0 12px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font-weight:600;user-select:text;-webkit-user-select:text}
+.box{background:#33210fd9;border-radius:12px;padding:14px;display:grid;gap:10px;box-shadow:inset 0 0 0 1px #d9ae5c55}.box h2{font-size:22px}.box p{margin:0}.row2{display:flex;gap:8px}.row2>*{flex:1}
+.seg{display:flex;border-radius:8px;overflow:hidden;background:#0006}.seg button{flex:1;min-height:44px;font-weight:700}.seg button[aria-pressed=true]{background:var(--brass);color:var(--ink)}.seg button:disabled{opacity:.35}
+.code{font:700 52px/1 var(--t);letter-spacing:.14em;text-align:center;color:var(--brass);user-select:text;-webkit-user-select:text}
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:6px}.seats li{display:flex;justify-content:space-between;padding:9px 12px;border-radius:8px;background:#0005}.seats .bot{opacity:.65}
+
+/* 게임판 */
+.game{height:100%;display:flex;flex-direction:column;gap:7px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:2px;padding:max(2px,env(safe-area-inset-top)) 6px 0 14px;font-size:14px}.bar b{flex:1;font:700 21px var(--t);color:#ffe2a6;white-space:nowrap}.bar button{min-height:40px;padding:0 9px;font-weight:600}
+.who{display:flex;align-items:center;gap:9px;margin:0 8px;padding:3px 14px 3px 7px;min-height:52px;border-radius:10px;background:#120b07b8;box-shadow:inset 0 0 0 1px #d9ae5c44}.who img{width:44px}.who b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who span{flex:1;font-size:14px;color:#e0cfa9;white-space:nowrap}.who em{font:700 24px var(--t);color:#ffe2a6}.who.on{box-shadow:0 0 0 2.5px var(--brass),0 0 14px #d9ae5c99}
+.table{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.board{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;background:url(img/board.webp) 0 0/100% 100%;border-radius:4px;box-shadow:0 5px 0 #7a4a1c,0 12px 26px #000c;touch-action:none;cursor:pointer}
+.board img,.board .last,.board s{position:absolute;translate:-50% -50%;aspect-ratio:1}.last{border-radius:50%;background:#e23b2e;box-shadow:0 0 0 1px #fff9}
+.drop{animation:drop .22s cubic-bezier(.5,0,.9,.6) both}@keyframes drop{from{scale:1.5;opacity:.2}}
+.board .glow{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe48a 45%,#ffc23a00 72%)}.win{animation:win .7s alternate infinite}@keyframes win{to{scale:1.1}}
+#ghost img{opacity:.82}#ghost i{position:absolute;background:#c9281c}#ghost .h{left:0;right:0;height:2px;margin-top:-1px}#ghost .v{top:0;bottom:0;width:2px;margin-left:-1px}#ghost s{display:grid;place-items:center;border-radius:50%;background:#c9281c;color:#fff;text-decoration:none;font:700 20px/1 system-ui}
+.ask{display:flex;align-items:center;gap:8px;margin:0 8px;min-height:60px}.ask p{flex:1;margin:0;font-size:13.5px;line-height:1.35;color:#e0cfa9}.ask p b{display:block;font-size:17px;color:var(--cream)}.ask .no b{color:#ff9d8c}.ask .btn{flex:none;min-height:52px;white-space:nowrap}.ask .main{min-width:88px;font-size:18px}
+
+/* 시트 */
+#sheet{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.pan{width:100%;max-width:560px;max-height:88%;overflow-y:auto;background:var(--wood2);border-top:2px solid var(--brass);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:11px}
+.pan h2{font-size:25px;line-height:1.15;color:#ffe2a6}.pan p{margin:0}
+.btns{display:flex;gap:8px}.btns .btn{flex:1 1 auto;padding:8px 10px}
+.end{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}.end img{width:110px;border-radius:9px;border:2px solid var(--brass)}
+#toast{position:fixed;z-index:40;left:50%;top:112px;transform:translateX(-50%);width:max-content;max-width:90%;padding:10px 16px;border-radius:9px;background:var(--paper);color:var(--ink);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+@media(max-height:700px){.game{gap:5px}.who{min-height:44px}.who img{width:36px}.ask{min-height:54px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
