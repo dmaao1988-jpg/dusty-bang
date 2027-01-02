@@ -10,40 +10,71 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Gowun+Batang:wght@700&family=Jua&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#10201f;color:#f6ecd6;font:16px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-header{padding:max(20px,env(safe-area-inset-top)) 18px 16px}h1{margin:0;font-size:30px;line-height:1.1}header p{margin:5px 0 0;color:#b9cbc4}
-main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));grid-auto-rows:minmax(300px,1fr)}
-.game{position:relative;overflow:hidden;color:#fff;text-decoration:none;background:var(--bg)}
-.game::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(#0000,var(--ink) 72%)}
-.fan{position:absolute;left:50%;top:26px;width:0;transition:transform .25s}
-.fan img{position:absolute;top:0;left:-62px;width:124px;height:172px;object-fit:cover;border:3px solid var(--edge);border-radius:9px;box-shadow:0 6px 16px #0009;transform-origin:50% 150%;transform:translateX(calc(var(--i)*24px)) rotate(calc(var(--i)*10deg))}
-.info{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:end;padding:0 18px 18px}
-h2{grid-column:1/-1;margin:0;font:400 46px/1.05 var(--font);text-shadow:0 2px 8px #000}
-.info p{margin:0;font-size:15px;color:#f3e6cc}.go{padding:9px 16px;border-radius:8px;background:var(--btn);color:var(--on);font-weight:700;white-space:nowrap}
-@media(min-width:720px){.fan{top:16%;scale:1.25}}
-.game:focus-visible{outline:4px solid #fff;outline-offset:-4px}@media(hover:hover){.game:hover .fan{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.fan{transition:none}}
+:root{color-scheme:dark;--w:min(60vw,36dvh,300px);--d:calc(var(--w)*.29)}*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;overflow:hidden;background:#170e09;color:#f6ecd6;font:16px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(90% 46% at 50% 36%,#a8693a 0,#5b3219 45%,#22130b 100%)}
+body::after{content:"";position:fixed;inset:54% -30% -12%;z-index:-1;background:linear-gradient(#0008,#0000 26%,#0009),url(table.webp) center/cover;transform:perspective(520px) rotateX(38deg);transform-origin:50% 0;box-shadow:0 -1px 0 #d9a86a66}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 20px 0}h1{margin:0;font:700 27px/1.2 "Gowun Batang",serif}header span{font-weight:700;color:#e9c88f}
+#rail{flex:1;min-height:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - var(--w)*.5);outline:0}#rail::-webkit-scrollbar{display:none}
+.slot{position:relative;flex:none;width:var(--w);height:calc(var(--w)*4/3);margin:0;scroll-snap-align:center;perspective:calc(var(--w)*4);perspective-origin:50% -42%;color:inherit;text-decoration:none;outline:0}
+/* 상자: 앞·양옆·윗면. --o는 가운데에서 얼마나 떨어졌는지(-1, 0, 1 …) */
+.box{position:absolute;inset:0;transform-style:preserve-3d;transform:translateX(calc(var(--w)*.04 - var(--o)*var(--w)*.13)) translateZ(calc(var(--a)*var(--w)*-.42)) rotateX(-4deg) rotateY(calc(25deg + var(--o)*24deg))}
+.box>*{position:absolute;backface-visibility:hidden}
+.front{inset:0;transform:translateZ(calc(var(--d)/2));border-radius:3px;background:var(--art) center/cover;overflow:hidden;box-shadow:inset 0 0 0 1.5px #fff4,inset 0 0 26px #0007}
+.front::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 48%,#000a 78%,#000d)}
+.front::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#fff5 0,#fff0 24%,#fff0 58%,#ffffff1c 66%,#fff0 76%)}
+.front h2{position:absolute;inset:auto 0 15.5%;margin:0;padding:0 4%;text-align:center;font:var(--fw,400) calc(var(--w)*var(--fs,.2))/1 var(--font);color:var(--tt);text-shadow:0 2px 0 #0009,0 0 14px #000,0 3px 9px #000;letter-spacing:-.02em;white-space:nowrap}
+.front p{position:absolute;inset:auto 0 0;margin:0;padding:3.6% 5%;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--tt);font-size:calc(var(--w)*.054);font-weight:700;box-shadow:0 -2px 0 var(--tt)}
+.side{top:0;bottom:0;left:50%;width:var(--d);margin-left:calc(var(--d)/-2);display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#0006,#0000 14%,#fff2 50%,#0000 80%,#0005),var(--ink);box-shadow:inset 0 0 0 1px #fff2}
+.side b{writing-mode:vertical-rl;font:var(--fw,400) calc(var(--d)*.5)/1 var(--font);color:var(--tt);white-space:nowrap;text-shadow:0 1px 2px #000}
+/* 뚜껑과 아래 상자가 맞닿는 틈 */
+.side::after{content:"";position:absolute;top:0;bottom:0;width:22%;background:#0005;box-shadow:0 0 0 1px #0009}
+.l{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}.l::after{left:0}.r{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}.r::after{right:0}
+.top{left:0;right:0;top:50%;height:var(--d);margin-top:calc(var(--d)/-2);transform:rotateX(90deg) translateZ(calc(var(--w)*2/3));background:linear-gradient(#0006 21%,#000 21%,#0000 23%),linear-gradient(#fff4,#fff2),var(--ink)}
+.box .shade{left:-9%;right:-9%;top:50%;height:calc(var(--d)*1.9);margin-top:calc(var(--d)*-.95);transform:rotateX(90deg) translateZ(calc(var(--w)*-2/3));backface-visibility:visible;background:radial-gradient(closest-side,#000 45%,#0000)}
+.dim{inset:0;transform:translateZ(calc(var(--d)/2 + 1px));background:#0c0603;opacity:calc(min(var(--a),1)*.38);border-radius:3px;pointer-events:none}
+#info{padding:0 20px calc(18px + env(safe-area-inset-bottom));text-align:center;display:grid;gap:10px;justify-items:center}
+#info p{margin:0;min-height:48px;font-size:17px;text-shadow:0 1px 4px #000}#info small{display:block;font-size:14.5px;color:#e6cfa8}
+.dots{display:flex}.dots button{width:30px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.dots i{width:9px;height:9px;border-radius:50%;background:#f6ecd655;transition:.2s}.dots [aria-current=true] i{width:24px;border-radius:5px;background:#f0cd8a}
+.go{display:block;width:min(100%,360px);padding:13px;border-radius:10px;background:linear-gradient(#f5d795,#c8923c);color:#2b1a0e;font-weight:700;font-size:18px;text-decoration:none;box-shadow:inset 0 1px 0 #fff9,0 3px 8px #000a}.go:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}#rail:focus-visible .box{outline:0}
+@media(prefers-reduced-motion:reduce){#rail{scroll-behavior:auto}.box{transform:rotateX(-4deg) rotateY(27deg)}}
 </style>
 </head>
 <body>
-<header><h1>보드게임 방</h1><p>하고 싶은 게임을 고르세요.</p></header>
-<main id="games"></main>
+<header><h1>보드게임 방</h1><span id="count"></span></header>
+<div id="rail" tabindex="0" role="group" aria-label="게임 상자. 옆으로 넘겨 고르세요"></div>
+<div id="info"><p id="about" aria-live="polite"></p><div class="dots" id="dots"></div><a class="go" id="go">들어가기</a></div>
 <script>
 {
-  // 게임 추가는 여기에 한 줄. id는 주소(/id/), save는 그 게임이 이어 할 판을 저장하는 이름
+  // 게임 추가는 여기에 한 줄과 box_<id>.webp(3:4) 그림 하나. id는 주소(/id/), save는 그 게임이 이어 할 판을 저장하는 이름
   const GAMES = [
-    { id: 'bang', name: '뱅!', about: '정체를 숨기고 쏘는 서부 카드게임', who: '4~7명', save: 'solo', art: ['c_gambler', 'c_sharp', 'c_veteran', 'c_blaster', 'c_keeper'], css: '--bg:linear-gradient(#b5371f,#eda23a 70%);--ink:#2a1611;--edge:#f4e4c1;--btn:#c23a1e;--on:#fff;--font:"Black Han Sans",sans-serif' },
-    { id: 'splendor', name: '스플렌더', about: '보석을 모아 15점을 먼저 넘기는 게임', who: '2~4명', save: 'sp-solo', art: ['u2', 'g3', 'n0', 'r2', 'w3'], css: '--bg:#111a2e url(splendor/img/velvet.webp) center/cover;--ink:#2c0f1c;--edge:#e6b84a;--btn:#e6b84a;--on:#2b1118;--font:"Song Myung",serif' },
-    { id: 'kingdom', name: '호수의 왕국', about: '길을 잇고 집과 성을 세우는 개척 게임', who: '2~4명', save: 'kd-solo', art: ['chase', 'tax', 'town', 'chest', 'road'], css: '--bg:#1d120b url(kingdom/img/sea.webp) center/cover;--ink:#1d120b;--edge:#d9ae5c;--btn:#d9ae5c;--on:#2b1a0e;--font:"Gowun Batang",serif' },
-    { id: 'castle', name: '께르께성', about: '타일을 이어 길과 성을 차지하는 게임', who: '2~4명', save: 'cs-solo', art: ['a0', 'a1', 'a2', 'a3', 'a4'], css: '--bg:linear-gradient(#3b5a86,#6f8f4a);--ink:#141d2b;--edge:#f4e8cc;--btn:#f0c565;--on:#2b1a0e;--font:"Jua",sans-serif' },
-    { id: 'beggar', name: '왕과 거지', about: '신분을 걸고 먼저 손을 비우는 카드게임', who: '4~8명', save: 'bg-solo', art: ['c12', 'c3', 'c1', 'c13', 'c8'], css: '--bg:linear-gradient(#0005,#0009),url(beggar/img/hall.webp) center 30%/cover;--ink:#1c0f08;--edge:#f3e6c8;--btn:#a3262d;--on:#fff;--font:"Gowun Batang",serif' },
-    { id: 'dragon', name: '용과 봉황', about: '둘씩 편먹고 겨루는 카드게임', who: '4명 (2대 2)', save: 'dr-solo', art: ['c52', 'Q', 'c55', 'c54', 'K'], css: '--bg:linear-gradient(#0003,#0008),url(dragon/img/silk.webp) center/260px;--ink:#1a0a0c;--edge:#e9cf95;--btn:#1e7f86;--on:#fff;--font:"Gowun Batang",serif' },
-    { id: 'omok', name: '오목', about: '돌 다섯 개를 먼저 잇는 게임', who: '2명', save: 'om-solo', art: [], css: '--bg:linear-gradient(#0000 40%,#1b110bd9),url(omok/img/poster.webp) center 45%/cover;--ink:#1b110b;--edge:#f3e6c8;--btn:#f0cd8a;--on:#2b1a0e;--font:"Gowun Batang",serif' },
+    { id: 'bang', name: '뱅!', about: '정체를 숨기고 쏘는 서부 카드게임', who: '4~7명', save: 'solo', css: '--ink:#8c2412;--tt:#ffd978;--fs:.4;--font:"Black Han Sans",sans-serif' },
+    { id: 'splendor', name: '스플렌더', about: '보석을 모아 15점을 먼저 넘기는 게임', who: '2~4명', save: 'sp-solo', css: '--ink:#16264f;--tt:#f3d27c;--fs:.225;--font:"Song Myung",serif' },
+    { id: 'kingdom', name: '호수의 왕국', about: '길을 잇고 집과 성을 세우는 개척 게임', who: '2~4명', save: 'kd-solo', css: '--ink:#5a3413;--tt:#ffe3a6;--fs:.18;--fw:700;--font:"Gowun Batang",serif' },
+    { id: 'castle', name: '께르께성', about: '타일을 이어 길과 성을 차지하는 게임', who: '2~4명', save: 'cs-solo', css: '--ink:#2c5330;--tt:#fff2c4;--fs:.235;--font:"Jua",sans-serif' },
+    { id: 'beggar', name: '왕과 거지', about: '신분을 걸고 먼저 손을 비우는 카드게임', who: '4~8명', save: 'bg-solo', css: '--ink:#5f1419;--tt:#f8dc9c;--fs:.215;--fw:700;--font:"Gowun Batang",serif' },
+    { id: 'dragon', name: '용과 봉황', about: '둘씩 편먹고 겨루는 카드게임', who: '4명 (2대 2)', save: 'dr-solo', css: '--ink:#123f46;--tt:#ffdf98;--fs:.215;--fw:700;--font:"Gowun Batang",serif' },
+    { id: 'omok', name: '오목', about: '돌 다섯 개를 먼저 잇는 게임', who: '2명', save: 'om-solo', css: '--ink:#241610;--tt:#f4dcb0;--fs:.34;--fw:700;--font:"Gowun Batang",serif' },
   ];
-  const saved = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
-  const draw = () => { document.getElementById('games').innerHTML = GAMES.map((g) => `<a class="game" href="${g.id}/" style='${g.css}'><span class="fan">${g.art.map((a, i) => `<img src="${g.id}/img/${a}.webp" alt="" style="--i:${i - 2}">`).join('')}</span><span class="info"><h2>${g.name}</h2><p>${g.about}<br>${g.who} · 혼자 또는 온라인${saved(g.save) ? '<br><b>하던 판이 있어요</b>' : ''}</p><span class="go">들어가기</span></span></a>`).join(''); };
-  draw(); addEventListener('pageshow', (e) => e.persisted && draw());
+  const $ = (s) => document.querySelector(s), rail = $('#rail');
+  const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+  rail.innerHTML = GAMES.map((g, i) => `<div class="slot" data-i="${i}" style='${g.css};--art:url(box_${g.id}.webp)'><div class="box"><div class="shade"></div><div class="top"></div><div class="side l"><b>${g.name}</b></div><div class="side r"><b>${g.name}</b></div><div class="front"><h2>${g.name}</h2><p><span>${g.who}</span><span>혼자 · 온라인</span></p></div><div class="dim"></div></div></div>`).join('');
+  $('#dots').innerHTML = GAMES.map((g, i) => `<button data-i="${i}" aria-label="${g.name}"><i></i></button>`).join('');
+  const slots = [...rail.children], dots = [...$('#dots').children]; let now = -1;
+  const go = (i, smooth = true) => rail.scrollTo({ left: slots[i].offsetLeft + slots[i].offsetWidth / 2 - rail.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' });
+  const show = () => { const g = GAMES[now]; $('#about').innerHTML = `${g.about}<small>${mem(g.save) ? '하던 판이 있어요' : g.who + ' · 혼자 또는 온라인'}</small>`; $('#count').textContent = `${now + 1} / ${GAMES.length}`; $('#go').href = g.id + '/'; $('#go').textContent = `${g.name} 들어가기`; dots.forEach((d, i) => d.setAttribute('aria-current', i === now)); };
+  const turn = () => { // 넘긴 만큼 상자를 돌린다
+    const w = slots[0].offsetWidth, mid = rail.scrollLeft + rail.clientWidth / 2; let best = 0;
+    slots.forEach((s, i) => { const o = (s.offsetLeft + w / 2 - mid) / w, a = Math.abs(o); s.style.setProperty('--o', Math.max(-1.6, Math.min(1.6, o)).toFixed(3)); s.style.setProperty('--a', Math.min(a, 2).toFixed(3)); s.style.zIndex = 20 - Math.round(a * 4); if (a < Math.abs((slots[best].offsetLeft + w / 2 - mid) / w)) best = i; });
+    if (best !== now) { now = best; show(); }
+  };
+  rail.addEventListener('scroll', turn, { passive: true }); addEventListener('resize', turn);
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-i]'); if (!t) return; const i = +t.dataset.i; if (t.classList.contains('slot') && i === now) return $('#go').click(); go(i); });
+  rail.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && GAMES[now + d]) { e.preventDefault(); go(now + d); } if (e.key === 'Enter') $('#go').click(); });
+  $('#go').addEventListener('click', () => mem('hub-last', GAMES[now].id));
+  go(Math.max(0, GAMES.findIndex((g) => g.id === mem('hub-last'))), false); turn(); addEventListener('pageshow', (e) => e.persisted && show());
 }
 </script>
 </body>

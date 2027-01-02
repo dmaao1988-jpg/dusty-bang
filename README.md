@@ -51,4 +51,4 @@
 ## 통합 사이트 (게임 고르기)
 
 `hub/` 가 첫 화면이고, `/bang/`, `/splendor/`, `/kingdom/`, `/castle/`, `/beggar/`, `/dragon/`, `/omok/` 주소를 각 게임 서버로 넘겨줍니다.
-게임을 추가하려면 `hub/wrangler.jsonc`의 `services`에 서버를 연결하고, `hub/public/index.html`의 `GAMES`에 한 줄을 넣으세요.
+게임을 추가하려면 `hub/wrangler.jsonc`의 `services`에 서버를 연결하고, `hub/public/index.html`의 `GAMES`에 한 줄, `hub/public/`에 상자 그림 `box_<id>.webp`(3:4)를 넣으세요.
