@@ -40,7 +40,11 @@
 
 `beggar/` 폴더에 같은 구조로 들어 있습니다. 신분을 걸고 먼저 손을 비우는 4~8인 카드게임입니다. 배포는 그 폴더에서 `npx wrangler deploy`, 점검은 `node test/sim.mjs`.
 
+## 용과 봉황
+
+`dragon/` 폴더에 같은 구조로 들어 있습니다. 둘씩 편을 먹고 카드 조합으로 겨루는 4인 카드게임입니다. 배포는 그 폴더에서 `npx wrangler deploy`, 점검은 `node test/sim.mjs`.
+
 ## 통합 사이트 (게임 고르기)
 
-`hub/` 가 첫 화면이고, `/bang/`, `/splendor/`, `/kingdom/`, `/castle/`, `/beggar/` 주소를 각 게임 서버로 넘겨줍니다.
+`hub/` 가 첫 화면이고, `/bang/`, `/splendor/`, `/kingdom/`, `/castle/`, `/beggar/`, `/dragon/` 주소를 각 게임 서버로 넘겨줍니다.
 게임을 추가하려면 `hub/wrangler.jsonc`의 `services`에 서버를 연결하고, `hub/public/index.html`의 `GAMES`에 한 줄을 넣으세요.

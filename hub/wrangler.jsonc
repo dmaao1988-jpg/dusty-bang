@@ -8,6 +8,7 @@
     { "binding": "SPLENDOR", "service": "dusty-gems" },
     { "binding": "KINGDOM", "service": "dusty-kingdom" },
     { "binding": "CASTLE", "service": "dusty-castle" },
-    { "binding": "BEGGAR", "service": "dusty-beggar" }
+    { "binding": "BEGGAR", "service": "dusty-beggar" },
+    { "binding": "DRAGON", "service": "dusty-dragon" }
   ]
 }
